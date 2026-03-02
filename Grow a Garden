@@ -1,0 +1,46 @@
+local soil = script.Parent 
+local ReplicatedStorage = game:GetService("ReplicatedStorage") 
+local plantsFolder = ReplicatedStorage:WaitForChild("Plants")  
+
+-- Configuration
+local GROWTH_TIME = 5 -- Seconds per stage 
+local plantStages = { 
+    plantsFolder:WaitForChild("Stage1"), 
+    plantsFolder:WaitForChild("Stage2"), 
+    plantsFolder:WaitForChild("Stage3") 
+} 
+
+local isOccupied = false  
+
+-- Function to handle growth
+local function plantSeed() 
+    if isOccupied then return end 
+    isOccupied = true 
+    
+    local currentPlantModel = nil 
+    
+    for i = 1, #plantStages do 
+        if currentPlantModel then 
+            currentPlantModel:Destroy() 
+        end 
+        
+        -- Clone the stage model 
+        currentPlantModel = plantStages[i]:Clone() 
+        currentPlantModel.Parent = workspace 
+        
+        -- Position it on the soil (assumes Pivot is at base) 
+        currentPlantModel:SetPrimaryPartCFrame(soil.CFrame * CFrame.new(0, 2, 0)) 
+        
+        task.wait(GROWTH_TIME) 
+    end 
+    
+    print("Plant is fully grown!") 
+    -- Add logic here to make it harvestable (e.g., add ProximityPrompt) 
+    isOccupied = false 
+end  
+
+-- Simulate planting when something clicks the soil
+-- For this example, we trigger it with a proximity prompt 
+local prompt = Instance.new("ProximityPrompt", soil) 
+prompt.ActionText = "Plant Seed" 
+prompt.Triggered:Connect(plantSeed)
